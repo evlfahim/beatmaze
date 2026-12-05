@@ -1,3 +1,4 @@
 - 2026-12-05 11:21 Step 1 done: Scaffolded Vite vanilla-ts project into /work/beatmaze (renamed package to "beatmaze"), installed deps and vitest 5.1.2, verified `npm run build` succeeds.
 - 2026-12-05 11:21 Step 2 done: Added "test": "vitest" script to package.json and verified `npm test -- --run` passes (1 smoke test). Vitest 5.1.2 runs cleanly.
 - 2026-12-05 11:25 Step 3 done: Added src/core/maze.ts (seeded DFS maze gen, mulberry32 PRNG, difficulty sizes easy/medium/hard, BFS solver, neighbors helper) and src/core/maze.test.ts (6 tests, all passing).
+- 2026-12-05 11:22 Step 3 done: Added src/core/maze.ts with seeded maze generation (mulberry32 PRNG, hashSeed, DFS with loop removal, difficulty sizes, BFS solver, neighbors helper) and src/core/maze.test.ts with 6 passing tests covering determinism, solvability, dimensions, and PRNG stability.
