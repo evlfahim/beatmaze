@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMaze } from './maze';
+import { generateMaze } from './maze.js';
 import {
   beatIntervalMs,
   pulseTimes,
@@ -8,7 +8,7 @@ import {
   visibleCells,
   revealedCells,
   beatPhase,
-} from './pulses';
+} from './pulses.js';
 
 describe('beatIntervalMs', () => {
   it('computes interval from bpm', () => {

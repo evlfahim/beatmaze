@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BeatScheduler } from './audio';
+import { BeatScheduler } from './audio.js';
 
 describe('BeatScheduler', () => {
   it('computes interval from bpm', () => {

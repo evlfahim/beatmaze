@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateMaze, solveMaze, neighbors, hashSeed, mulberry32 } from './maze';
+import { generateMaze, solveMaze, neighbors, hashSeed, mulberry32 } from './maze.js';
 
 describe('maze generation', () => {
   it('is deterministic for the same seed', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadBest, saveBest, bestKey, type StorageLike } from './storage';
+import { loadBest, saveBest, bestKey, type StorageLike } from './storage.js';
 
 function memStorage(): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>();

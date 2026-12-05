@@ -1,9 +1,9 @@
 // BeatMaze UI adapter. Thin layer over src/core; no core logic lives here.
-import { generateMaze, neighbors, type Difficulty, type Maze } from '../core/maze';
-import { beatIntervalMs, beatPhase, revealedCells } from '../core/pulses';
-import { initialScoreState, applyHit, type ScoreState } from '../core/scoring';
-import { BeatScheduler } from '../core/audio';
-import { loadBest, saveBest, type StorageLike } from '../core/storage';
+import { generateMaze, neighbors, type Difficulty, type Maze } from '../core/maze.js';
+import { beatIntervalMs, beatPhase, revealedCells } from '../core/pulses.js';
+import { initialScoreState, applyHit, type ScoreState } from '../core/scoring.js';
+import { BeatScheduler } from '../core/audio.js';
+import { loadBest, saveBest, type StorageLike } from '../core/storage.js';
 import { NullBeatSink, WebAudioBeatSink, type BeatSink } from './audio';
 
 const BPM = 100;

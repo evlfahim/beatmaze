@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.plugin.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": false,
+    "outDir": "dist-plugin/cjs",
+    "declaration": false
+  },
+  "include": [
+    "src/plugin.ts",
+    "src/core"
+  ],
+  "exclude": [
+    "src/core/*.test.ts"
+  ]
+}

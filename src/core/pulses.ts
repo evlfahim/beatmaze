@@ -1,6 +1,6 @@
 // Beat-synced reveal rules. Pure TypeScript, no DOM/audio deps.
 
-import type { Maze } from './maze';
+import type { Maze } from './maze.js';
 
 export interface Pulse {
   index: number;

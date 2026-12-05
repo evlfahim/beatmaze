@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   gradeTiming, comboMultiplier, scoreHit, initialScoreState, applyHit,
   xpForLevel, applyXp, PERFECT_MS, GOOD_MS, XP_PER_LEVEL,
-} from './scoring';
+} from './scoring.js';
 
 describe('gradeTiming', () => {
   it('grades perfect within PERFECT_MS', () => {
