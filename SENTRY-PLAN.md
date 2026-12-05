@@ -27,7 +27,7 @@ Plain web app with TypeScript, Vite, Vitest, and WebAudio; runs locally with npm
 Keep src/core pure TypeScript (maze, pulses, scoring, timing) with no DOM/audio dependencies; expose it as an ESM/CJS package and wrap it with a thin UI adapter, so the same core can be embedded in a browser page, Electron shell, or Sentry workshop plugin
 
 ## Steps
-- [ ] 1. npm create vite@latest beatmaze -- --template vanilla-ts && cd beatmaze && npm install && npm install -D vitest
+- [x] 1. npm create vite@latest beatmaze -- --template vanilla-ts && cd beatmaze && npm install && npm install -D vitest
 - [ ] 2. npm test -- --run
 - [ ] 3. Add src/core/maze.ts for seeded maze generation and write tests for deterministic output
 - [ ] 4. npm test -- --run src/core/maze.test.ts
