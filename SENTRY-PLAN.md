@@ -32,7 +32,7 @@ Keep src/core pure TypeScript (maze, pulses, scoring, timing) with no DOM/audio 
 - [x] 3. Add src/core/maze.ts for seeded maze generation and write tests for deterministic output
 - [x] 4. npm test -- --run src/core/maze.test.ts
 - [x] 5. Add src/core/pulses.ts for beat-synced reveal rules and tests for reveal windows
-- [ ] 6. npm test -- --run src/core/pulses.test.ts
+- [x] 6. npm test -- --run src/core/pulses.test.ts
 - [ ] 7. Add src/core/scoring.ts for timing accuracy, combo, and level progression with tests
 - [ ] 8. npm test -- --run src/core/scoring.test.ts
 - [ ] 9. Add src/ui/app.ts and index.html to render the maze, pulses, score, and controls
