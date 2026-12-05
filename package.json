@@ -1,7 +1,6 @@
 {
   "name": "beatmaze",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -28,5 +27,20 @@
   "files": [
     "dist-plugin",
     "src/plugin.ts"
-  ]
+  ],
+  "description": "BeatMaze: rhythm-and-timing maze puzzle \u2014 pulses reveal hidden paths",
+  "license": "MIT",
+  "keywords": [
+    "maze",
+    "rhythm",
+    "game",
+    "puzzle",
+    "webaudio"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
 }

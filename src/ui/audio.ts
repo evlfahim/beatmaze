@@ -55,6 +55,7 @@ export class WebAudioBeatSink implements BeatSink {
         this.master.connect(this.ctx.destination);
       } catch {
         this.ctx = null;
+        this.master = null;
         this.available = false;
       }
     }
@@ -65,20 +66,19 @@ export class WebAudioBeatSink implements BeatSink {
       const Ctor = typeof window !== 'undefined'
         ? (window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
         : undefined;
-      if (typeof Ctor !== 'function') return;
+      if (typeof Ctor !== 'function') { this.available = false; return; }
       try {
         this.ctx = new Ctor();
         this.master = this.ctx.createGain();
         this.master.gain.value = this.muted ? 0 : 0.5;
         this.master.connect(this.ctx.destination);
-        this.available = true;
       } catch {
         this.ctx = null;
+        this.master = null;
         this.available = false;
         return;
       }
     }
-    if (!this.ctx) return;
     this.available = true;
     if (this.ctx.state === 'suspended') void this.ctx.resume();
     // Do NOT override scheduler.startMs here: the host owns the beat clock origin.
@@ -89,8 +89,11 @@ export class WebAudioBeatSink implements BeatSink {
 
   stop(): void {
     this.stopTimer();
-    if (this.ctx && this.ctx.state === 'running') void this.ctx.close().catch(() => {});
-    this.ctx = null;
+    if (this.ctx) {
+      if (this.ctx.state !== 'closed') void this.ctx.close().catch(() => {});
+      this.ctx = null;
+    }
+    this.master = null;
     this.available = false;
   }
 

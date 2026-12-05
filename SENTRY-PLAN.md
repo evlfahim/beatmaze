@@ -47,4 +47,4 @@ Keep src/core pure TypeScript (maze, pulses, scoring, timing) with no DOM/audio 
 - [x] 18. Add gamepad input (navigator.getGamepads polling or gamepad events) for movement and document it in README
 - [x] 19. Make plugin.move() grade timing/update score (or fix README example to call hit(deltaMs)) so the example actually scores
 - [x] 20. Unify clocks: have reveal()/scheduler use the host-provided timeMs consistently or document setStartMs requirement
-- [ ] 21. Make plugin entry publishable (remove private or add publish config) and tidy WebAudioBeatSink start/stop state consistency
+- [x] 21. Make plugin entry publishable (remove private or add publish config) and tidy WebAudioBeatSink start/stop state consistency
