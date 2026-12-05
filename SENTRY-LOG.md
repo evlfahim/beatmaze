@@ -7,3 +7,4 @@
 - 2026-12-05 11:26 Step 6 done: Ran `npm test -- --run src/core/pulses.test.ts`; all 11 pulse tests pass. No changes needed.
 - 2026-12-05 11:23 Step 6 done: Ran pulses test suite; 11/11 pass. No code changes needed.
 - 2026-12-05 11:24 Step 7 done: Added src/core/scoring.ts (gradeTiming perfect/good/miss, comboMultiplier capped at 5x, scoreHit, immutable applyHit with combo/maxCombo/perfects/goods/misses/xp/level progression, xpForLevel scaling, applyXp) and src/core/scoring.test.ts (12 tests, all passing).
+- 2026-12-05 11:24 Step 8 done: Ran scoring test suite: 12/12 pass. No changes needed.

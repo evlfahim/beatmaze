@@ -1,0 +1,228 @@
+// BeatMaze UI adapter. Thin layer over src/core; no core logic lives here.
+import { generateMaze, neighbors, type Difficulty, type Maze } from '../core/maze';
+import { beatIntervalMs, beatPhase, revealedCells } from '../core/pulses';
+import { initialScoreState, applyHit, type ScoreState } from '../core/scoring';
+
+const BPM = 100;
+const REVEAL_WINDOW_MS = 450;
+const REVEAL_RADIUS = 2;
+
+export interface AppOptions {
+  root: HTMLElement;
+  bpm?: number;
+  now?: () => number;
+}
+
+interface GameState {
+  maze: Maze;
+  player: { x: number; y: number };
+  score: ScoreState;
+  startMs: number;
+  won: boolean;
+  moves: number;
+  lastGrade: string;
+  lastDelta: number;
+}
+
+export function initApp(opts: AppOptions): () => void {
+  const { root } = opts;
+  const bpm = opts.bpm ?? BPM;
+  const now = opts.now ?? (() => performance.now());
+  const interval = beatIntervalMs(bpm);
+
+  root.innerHTML = `
+    <div class="bm-shell">
+      <header class="bm-header">
+        <h1>BeatMaze</h1>
+        <div class="bm-controls">
+          <label>Seed <input id="bm-seed" type="text" value="beatmaze" maxlength="32" /></label>
+          <label>Difficulty
+            <select id="bm-diff">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </label>
+          <button id="bm-restart" type="button">Restart</button>
+        </div>
+      </header>
+      <div class="bm-hud">
+        <div class="bm-stat"><span class="bm-label">Score</span><span id="bm-score">0</span></div>
+        <div class="bm-stat"><span class="bm-label">Combo</span><span id="bm-combo">0</span></div>
+        <div class="bm-stat"><span class="bm-label">Level</span><span id="bm-level">1</span></div>
+        <div class="bm-stat"><span class="bm-label">Best combo</span><span id="bm-maxcombo">0</span></div>
+        <div class="bm-stat bm-grade"><span class="bm-label">Last hit</span><span id="bm-grade">—</span></div>
+      </div>
+      <div class="bm-stage">
+        <canvas id="bm-canvas" width="640" height="480" aria-label="BeatMaze maze"></canvas>
+        <div class="bm-beat"><div id="bm-beatbar"></div></div>
+      </div>
+      <p class="bm-hint">Move with Arrow keys / WASD. Each move is graded against the beat — hit on the pulse for Perfect. Reach the glowing exit.</p>
+      <p id="bm-status" class="bm-status" role="status"></p>
+    </div>`;
+
+  const canvas = root.querySelector<HTMLCanvasElement>('#bm-canvas')!;
+  const ctx = canvas.getContext('2d')!;
+  const seedInput = root.querySelector<HTMLInputElement>('#bm-seed')!;
+  const diffSelect = root.querySelector<HTMLSelectElement>('#bm-diff')!;
+  const restartBtn = root.querySelector<HTMLButtonElement>('#bm-restart')!;
+  const scoreEl = root.querySelector<HTMLSpanElement>('#bm-score')!;
+  const comboEl = root.querySelector<HTMLSpanElement>('#bm-combo')!;
+  const levelEl = root.querySelector<HTMLSpanElement>('#bm-level')!;
+  const maxComboEl = root.querySelector<HTMLSpanElement>('#bm-maxcombo')!;
+  const gradeEl = root.querySelector<HTMLSpanElement>('#bm-grade')!;
+  const beatBar = root.querySelector<HTMLDivElement>('#bm-beatbar')!;
+  const statusEl = root.querySelector<HTMLParagraphElement>('#bm-status')!;
+
+  let game: GameState;
+
+  function newGame() {
+    const difficulty = diffSelect.value as Difficulty;
+    const maze = generateMaze(seedInput.value || 'beatmaze', difficulty);
+    game = {
+      maze,
+      player: { ...maze.start },
+      score: initialScoreState(),
+      startMs: now(),
+      won: false,
+      moves: 0,
+      lastGrade: '—',
+      lastDelta: 0,
+    };
+    statusEl.textContent = '';
+    render();
+  }
+
+  function nearestBeatDelta(t: number): number {
+    const rel = t - game.startMs;
+    const idx = Math.round(rel / interval);
+    return t - (game.startMs + idx * interval);
+  }
+
+  function tryMove(dx: number, dy: number) {
+    if (game.won) return;
+    const { maze, player } = game;
+    const nx = player.x + dx, ny = player.y + dy;
+    const open = neighbors(maze, player.x, player.y).some((n) => n.x === nx && n.y === ny);
+    if (!open) return;
+    const t = now();
+    const delta = nearestBeatDelta(t);
+    const { state, result } = applyHit(game.score, delta);
+    game.score = state;
+    game.player = { x: nx, y: ny };
+    game.moves++;
+    game.lastGrade = result.grade;
+    game.lastDelta = result.deltaMs;
+    if (nx === maze.end.x && ny === maze.end.y) {
+      game.won = true;
+      statusEl.textContent = `Solved in ${game.moves} moves — score ${game.score.score}`;
+    }
+    render();
+  }
+
+  function render() {
+    const { maze, player, score } = game;
+    const t = now();
+    const phase = beatPhase(t, bpm, game.startMs);
+    beatBar.style.transform = `scaleX(${phase})`;
+
+    scoreEl.textContent = String(score.score);
+    comboEl.textContent = String(score.combo);
+    levelEl.textContent = String(score.level);
+    maxComboEl.textContent = String(score.maxCombo);
+    gradeEl.textContent = game.lastGrade === '—' ? '—' : `${game.lastGrade} (${Math.round(game.lastDelta)}ms)`;
+    gradeEl.className = `bm-grade-${game.lastGrade}`;
+
+    const cell = Math.floor(Math.min(canvas.width / maze.cols, canvas.height / maze.rows));
+    const ox = Math.floor((canvas.width - cell * maze.cols) / 2);
+    const oy = Math.floor((canvas.height - cell * maze.rows) / 2);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#14141c';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const revealed = new Set(revealedCells(maze, player, t, bpm, REVEAL_WINDOW_MS, REVEAL_RADIUS, game.startMs).map((c) => c.y * maze.cols + c.x));
+
+    for (let y = 0; y < maze.rows; y++) {
+      for (let x = 0; x < maze.cols; x++) {
+        const px = ox + x * cell, py = oy + y * cell;
+        const isEnd = x === maze.end.x && y === maze.end.y;
+        const isStart = x === maze.start.x && y === maze.start.y;
+        const isPlayer = x === player.x && y === player.y;
+        const key = y * maze.cols + x;
+        ctx.fillStyle = isPlayer ? '#ffd166' : isEnd ? '#06d6a0' : revealed.has(key) ? '#2a2a3a' : '#1b1b26';
+        ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+        if (isStart) {
+          ctx.fillStyle = '#118ab2';
+          ctx.fillRect(px + cell * 0.3, py + cell * 0.3, cell * 0.4, cell * 0.4);
+        }
+        if (isEnd) {
+          ctx.fillStyle = '#06d6a0';
+          ctx.beginPath();
+          ctx.arc(px + cell / 2, py + cell / 2, cell * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // walls
+    ctx.strokeStyle = '#4a4a5e';
+    ctx.lineWidth = 2;
+    for (let y = 0; y < maze.rows; y++) {
+      for (let x = 0; x < maze.cols; x++) {
+        const px = ox + x * cell, py = oy + y * cell;
+        const w = maze.walls[y * maze.cols + x];
+        ctx.beginPath();
+        if (w & 1) { ctx.moveTo(px, py); ctx.lineTo(px + cell, py); }
+        if (w & 2) { ctx.moveTo(px + cell, py); ctx.lineTo(px + cell, py + cell); }
+        if (w & 4) { ctx.moveTo(px, py + cell); ctx.lineTo(px + cell, py + cell); }
+        if (w & 8) { ctx.moveTo(px, py); ctx.lineTo(px, py + cell); }
+        ctx.stroke();
+      }
+    }
+  }
+
+  function onKey(e: KeyboardEvent) {
+    const k = e.key.toLowerCase();
+    const map: Record<string, [number, number]> = {
+      arrowup: [0, -1], w: [0, -1],
+      arrowdown: [0, 1], s: [0, 1],
+      arrowleft: [-1, 0], a: [-1, 0],
+      arrowright: [1, 0], d: [1, 0],
+    };
+    if (map[k]) {
+      e.preventDefault();
+      tryMove(map[k][0], map[k][1]);
+    } else if (k === 'r') {
+      newGame();
+    }
+  }
+
+  function onTouch(e: TouchEvent) {
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const rect = canvas.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+    const dx = t.clientX - cx, dy = t.clientY - cy;
+    if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
+    if (Math.abs(dx) > Math.abs(dy)) tryMove(dx > 0 ? 1 : -1, 0);
+    else tryMove(0, dy > 0 ? 1 : -1);
+  }
+
+  restartBtn.addEventListener('click', newGame);
+  diffSelect.addEventListener('change', newGame);
+  seedInput.addEventListener('change', newGame);
+  window.addEventListener('keydown', onKey);
+  canvas.addEventListener('touchstart', onTouch, { passive: true });
+
+  let raf = 0;
+  const loop = () => { render(); raf = requestAnimationFrame(loop); };
+
+  newGame();
+  raf = requestAnimationFrame(loop);
+
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('keydown', onKey);
+    canvas.removeEventListener('touchstart', onTouch);
+  };
+}
