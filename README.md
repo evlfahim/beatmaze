@@ -1,22 +1,54 @@
 # BeatMaze
 
-BeatMaze turns maze-solving into a rhythm-and-timing puzzle: pulses reveal the path, and hitting the beat opens the way forward.
+**BeatMaze turns maze-solving into a rhythm-and-timing puzzle: pulses reveal the path, and hitting the beat opens the way forward.**
 
-## Quick start
+![BeatMaze desktop](docs/screenshots/desktop.png)
+![BeatMaze mobile](docs/screenshots/mobile.png)
+
+## Why BeatMaze?
+
+| | Static mazes | Rhythm games | Generic puzzle generators | BeatMaze |
+|---|---|---|---|---|
+| Spatial problem | ✅ | ❌ | ✅ | ✅ |
+| Timing pressure | ❌ | ✅ | ❌ | ✅ |
+| Musical feedback | ❌ | ✅ | ❌ | ✅ |
+| Pluggable core | ❌ | ❌ | ❌ | ✅ |
+
+BeatMaze combines the spatial challenge of a maze with the timing pressure of a rhythm game — every move is graded against the beat, and beat-synced pulses reveal the corridors around you.
+
+## Features
+
+- Procedural seeded maze generation with difficulty levels (Easy 9×7, Medium 13×11, Hard 17×15)
+- Beat-synced pulses that reveal hidden corridors
+- Timing accuracy scoring (Perfect / Good / Miss) with combo multiplier
+- Deterministic seeds for replayable runs and leaderboards
+- Keyboard, touch, and gamepad-friendly controls
+- Local best-score persistence without accounts
+- Optional WebAudio beat track with mute and latency-safe scheduling
+- Core logic separated from UI for plugin wrapping
+
+## Install and run
+
+Requires Node.js (LTS) and npm. No paid services, no accounts.
 
 ```bash
 npm install
 npm run dev        # local dev server (Vite)
-npm test           # run the test suite (Vitest)
 npm run build      # type-check + production build (dist/)
-npm run build:plugin  # build the plugin entry point (dist-plugin/)
+npm run preview    # preview the production build
 ```
 
-Requires Node.js (LTS) and npm. No paid services, no accounts.
+## Tests
+
+```bash
+npm test -- --run
+```
+
+Tests cover maze determinism, pulse reveal windows, scoring/combo/levels, the beat scheduler, storage tolerance, and the plugin entry point.
 
 ## How to play
 
-- The maze is generated deterministically from a **seed** and a **difficulty** (Easy 9×7, Medium 13×11, Hard 17×15).
+- The maze is generated deterministically from a **seed** and a **difficulty**.
 - Beat-synced **pulses** reveal corridors around the player during the reveal window after each beat.
 - Each move is graded against the beat: **Perfect** (≤ 60 ms), **Good** (≤ 140 ms), otherwise **Miss**.
 - Reach the glowing exit to finish the run. Best scores are saved locally per seed+difficulty.
@@ -47,11 +79,11 @@ Requires Node.js (LTS) and npm. No paid services, no accounts.
   - `scoring.ts` — timing grades, combo multiplier, XP/level progression
   - `audio.ts` — pure beat scheduler (beat times, mute state)
   - `storage.ts` — best-score load/save with injected storage (tolerant of corrupt data)
-- `src/ui/` — thin UI adapter: canvas rendering, HUD, input (keyboard/touch), WebAudio sink
+- `src/ui/` — thin UI adapter: canvas rendering, HUD, input (keyboard/touch/gamepad), WebAudio sink
 - `src/plugin.ts` — plugin entry point re-exporting the core API
 - `examples/adapter.ts` — minimal plugin adapter example
 
-## Plugin wrapping guide
+## Plugin wrapping
 
 The core is dependency-free and ships as ESM + CJS:
 
@@ -87,10 +119,6 @@ To embed in a browser page, Electron shell, or Sentry workshop plugin: import th
 
 **Clock contract:** the core never reads a clock itself. Every `timeMs` argument (`reveal`, `move`, `hit`, `BeatScheduler.beatTime`, `beatPhase`, `revealedCells`) must be on the same clock as the scheduler's `startMs`. The UI passes `performance.now()` everywhere; the WebAudio sink is given the same `nowMs` so beat times and reveal windows agree. If you omit `startMs`, the scheduler defaults to 0 and you must call `setStartMs()` before using host-clock times.
 
-## Testing
+## License
 
-```bash
-npm test -- --run
-```
-
-Tests cover maze determinism, pulse reveal windows, scoring/combo/levels, the beat scheduler, storage tolerance, and the plugin entry point.
+MIT
