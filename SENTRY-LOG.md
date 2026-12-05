@@ -1,0 +1,1 @@
+- 2026-12-05 11:21 Step 1 done: Scaffolded Vite vanilla-ts project into /work/beatmaze (renamed package to "beatmaze"), installed deps and vitest 5.1.2, verified `npm run build` succeeds.
