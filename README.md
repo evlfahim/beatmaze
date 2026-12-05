@@ -74,7 +74,9 @@ Minimal adapter (see `examples/adapter.ts`):
 import { BeatMazePlugin } from './examples/adapter.js';
 
 const plugin = new BeatMazePlugin({ seed: 'my-seed', difficulty: 'medium', bpm: 100, storage: localStorage });
-plugin.setStartMs(performance.now()); // set the beat clock origin once at run start
+// All timeMs arguments (move/reveal/hit) must be on the same clock as setStartMs.
+// Either pass startMs in the constructor or call setStartMs() once at run start.
+plugin.setStartMs(performance.now());
 plugin.move('N', performance.now());  // moves AND grades timing against the beat
 plugin.reveal(performance.now(), 300, 2); // cells revealed at time
 plugin.solution();            // solution path
@@ -82,6 +84,8 @@ plugin.saveBest();            // persist best score
 ```
 
 To embed in a browser page, Electron shell, or Sentry workshop plugin: import the core, render with your own canvas/DOM, feed `performance.now()` (or your clock) into the scheduler/reveal functions, and inject a `StorageLike` for persistence.
+
+**Clock contract:** the core never reads a clock itself. Every `timeMs` argument (`reveal`, `move`, `hit`, `BeatScheduler.beatTime`, `beatPhase`, `revealedCells`) must be on the same clock as the scheduler's `startMs`. The UI passes `performance.now()` everywhere; the WebAudio sink is given the same `nowMs` so beat times and reveal windows agree. If you omit `startMs`, the scheduler defaults to 0 and you must call `setStartMs()` before using host-clock times.
 
 ## Testing
 

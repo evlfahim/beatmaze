@@ -88,7 +88,7 @@ export function initApp(opts: AppOptions): () => void {
   const scheduler = new BeatScheduler({ bpm });
   const sink: BeatSink = (() => {
     try {
-      const w = new WebAudioBeatSink(scheduler);
+      const w = new WebAudioBeatSink(scheduler, { nowMs: now });
       return w.available ? w : new NullBeatSink(scheduler);
     } catch {
       return new NullBeatSink(scheduler);

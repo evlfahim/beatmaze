@@ -23,20 +23,26 @@ export class NullBeatSink implements BeatSink {
 }
 
 // WebAudio-backed sink with lookahead scheduling (latency-safe).
+export interface WebAudioBeatSinkOptions {
+  // Host-provided clock (same clock used for reveal/move/scheduler). Defaults to the audio clock.
+  nowMs?: () => number;
+}
+
 export class WebAudioBeatSink implements BeatSink {
   muted = false;
   available: boolean;
   private ctx: AudioContext | null = null;
   private timer: number | null = null;
   private nextIndex = 0;
-  private startTime = 0;
   private lookaheadMs = 120;
   private timerMs = 40;
   private master: GainNode | null = null;
+  private nowMs: () => number;
 
   scheduler: BeatScheduler;
-  constructor(scheduler: BeatScheduler) {
+  constructor(scheduler: BeatScheduler, opts: WebAudioBeatSinkOptions = {}) {
     this.scheduler = scheduler;
+    this.nowMs = opts.nowMs ?? (() => (this.ctx ? this.ctx.currentTime * 1000 : 0));
     const Ctor = typeof window !== 'undefined'
       ? (window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
       : undefined;
@@ -73,9 +79,9 @@ export class WebAudioBeatSink implements BeatSink {
       }
     }
     if (!this.ctx) return;
+    this.available = true;
     if (this.ctx.state === 'suspended') void this.ctx.resume();
-    this.startTime = this.ctx.currentTime * 1000;
-    this.scheduler.setStartMs(this.startTime);
+    // Do NOT override scheduler.startMs here: the host owns the beat clock origin.
     this.nextIndex = 0;
     this.stopTimer();
     this.timer = window.setInterval(() => this.tick(), this.timerMs);
@@ -104,7 +110,7 @@ export class WebAudioBeatSink implements BeatSink {
 
   private tick(): void {
     if (!this.ctx) return;
-    const nowMs = this.ctx.currentTime * 1000;
+    const nowMs = this.nowMs();
     const horizon = nowMs + this.lookaheadMs;
     while (true) {
       const t = this.scheduler.beatTime(this.nextIndex);
@@ -116,7 +122,8 @@ export class WebAudioBeatSink implements BeatSink {
 
   private scheduleNote(beatMs: number): void {
     if (!this.ctx || !this.master) return;
-    const t = beatMs / 1000;
+    // Convert host-clock beat time to audio-clock time
+    const t = this.ctx.currentTime + (beatMs - this.nowMs()) / 1000;
     const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
     osc.type = 'sine';

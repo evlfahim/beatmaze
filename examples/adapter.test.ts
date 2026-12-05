@@ -49,3 +49,17 @@ describe('BeatMazePlugin move() grading', () => {
     expect(p.scoreState.score).toBe(0);
   });
 });
+
+describe('clock consistency', () => {
+  it('reveals cells when startMs is passed via constructor', () => {
+    const p = new BeatMazePlugin({ seed: 'demo', difficulty: 'easy', bpm: 100, startMs: 1000 });
+    // at exactly the beat, reveal window is active
+    const cells = p.reveal(1000, 300, 2);
+    expect(cells.length).toBeGreaterThan(0);
+  });
+
+  it('reveals nothing before the beat clock origin', () => {
+    const p = new BeatMazePlugin({ seed: 'demo', difficulty: 'easy', bpm: 100, startMs: 1000 });
+    expect(p.reveal(500, 300, 2)).toEqual([]);
+  });
+});

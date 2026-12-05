@@ -23,6 +23,9 @@ export interface BeatMazePluginOptions {
   difficulty: Difficulty;
   bpm?: number;
   storage?: StorageLike | null;
+  // Beat clock origin in the host's timeMs units. If omitted, the host must call setStartMs()
+  // before calling move()/reveal()/hit() with host-clock times.
+  startMs?: number;
 }
 
 export class BeatMazePlugin {
@@ -41,7 +44,7 @@ export class BeatMazePlugin {
     this.difficulty = opts.difficulty;
     this.maze = generateMaze(opts.seed, opts.difficulty);
     this.bpm = opts.bpm ?? 100;
-    this.scheduler = new BeatScheduler({ bpm: this.bpm });
+    this.scheduler = new BeatScheduler({ bpm: this.bpm, startMs: opts.startMs ?? 0 });
     this.player = { ...this.maze.start };
     this.storage = opts.storage ?? null;
   }
@@ -58,7 +61,8 @@ export class BeatMazePlugin {
     return beatIntervalMs(this.bpm);
   }
 
-  // Set the beat clock origin (host should call this with its clock at run start)
+  // Set the beat clock origin (host should call this with its clock at run start).
+  // All timeMs arguments to move()/reveal()/hit() must be on the same clock.
   setStartMs(startMs: number): void {
     this.scheduler.setStartMs(startMs);
   }
