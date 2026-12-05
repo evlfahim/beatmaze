@@ -43,4 +43,4 @@ Keep src/core pure TypeScript (maze, pulses, scoring, timing) with no DOM/audio 
 - [x] 14. npm test -- --run && npm run build
 - [x] 15. Add a plugin entry point exporting the core API and a minimal adapter example
 - [x] 16. npm run build && npm test -- --run
-- [ ] 17. Write README.md with run instructions, controls, scoring rules, and plugin wrapping guide
+- [x] 17. Write README.md with run instructions, controls, scoring rules, and plugin wrapping guide
