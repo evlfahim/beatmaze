@@ -37,7 +37,7 @@ Keep src/core pure TypeScript (maze, pulses, scoring, timing) with no DOM/audio 
 - [x] 8. npm test -- --run src/core/scoring.test.ts
 - [x] 9. Add src/ui/app.ts and index.html to render the maze, pulses, score, and controls
 - [x] 10. npm run build
-- [ ] 11. Add WebAudio beat scheduler with mute toggle and a no-audio fallback
+- [x] 11. Add WebAudio beat scheduler with mute toggle and a no-audio fallback
 - [ ] 12. npm run build && npm test -- --run
 - [ ] 13. Add localStorage best-score persistence and seed/difficulty controls
 - [ ] 14. npm test -- --run && npm run build

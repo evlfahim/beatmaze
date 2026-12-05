@@ -2,6 +2,8 @@
 import { generateMaze, neighbors, type Difficulty, type Maze } from '../core/maze';
 import { beatIntervalMs, beatPhase, revealedCells } from '../core/pulses';
 import { initialScoreState, applyHit, type ScoreState } from '../core/scoring';
+import { BeatScheduler } from '../core/audio';
+import { NullBeatSink, WebAudioBeatSink, type BeatSink } from './audio';
 
 const BPM = 100;
 const REVEAL_WINDOW_MS = 450;
@@ -44,6 +46,7 @@ export function initApp(opts: AppOptions): () => void {
             </select>
           </label>
           <button id="bm-restart" type="button">Restart</button>
+          <button id="bm-mute" type="button" aria-pressed="false">Sound: on</button>
         </div>
       </header>
       <div class="bm-hud">
@@ -66,6 +69,7 @@ export function initApp(opts: AppOptions): () => void {
   const seedInput = root.querySelector<HTMLInputElement>('#bm-seed')!;
   const diffSelect = root.querySelector<HTMLSelectElement>('#bm-diff')!;
   const restartBtn = root.querySelector<HTMLButtonElement>('#bm-restart')!;
+  const muteBtn = root.querySelector<HTMLButtonElement>('#bm-mute')!;
   const scoreEl = root.querySelector<HTMLSpanElement>('#bm-score')!;
   const comboEl = root.querySelector<HTMLSpanElement>('#bm-combo')!;
   const levelEl = root.querySelector<HTMLSpanElement>('#bm-level')!;
@@ -73,6 +77,16 @@ export function initApp(opts: AppOptions): () => void {
   const gradeEl = root.querySelector<HTMLSpanElement>('#bm-grade')!;
   const beatBar = root.querySelector<HTMLDivElement>('#bm-beatbar')!;
   const statusEl = root.querySelector<HTMLParagraphElement>('#bm-status')!;
+
+  const scheduler = new BeatScheduler({ bpm });
+  const sink: BeatSink = (() => {
+    try {
+      const w = new WebAudioBeatSink(scheduler);
+      return w.available ? w : new NullBeatSink(scheduler);
+    } catch {
+      return new NullBeatSink(scheduler);
+    }
+  })();
 
   let game: GameState;
 
@@ -90,6 +104,8 @@ export function initApp(opts: AppOptions): () => void {
       lastDelta: 0,
     };
     statusEl.textContent = '';
+    scheduler.setStartMs(now());
+    sink.start();
     render();
   }
 
@@ -209,6 +225,12 @@ export function initApp(opts: AppOptions): () => void {
   }
 
   restartBtn.addEventListener('click', newGame);
+  muteBtn.addEventListener('click', () => {
+    const m = !sink.muted;
+    sink.setMuted(m);
+    muteBtn.textContent = m ? 'Sound: off' : 'Sound: on';
+    muteBtn.setAttribute('aria-pressed', String(m));
+  });
   diffSelect.addEventListener('change', newGame);
   seedInput.addEventListener('change', newGame);
   window.addEventListener('keydown', onKey);
@@ -224,5 +246,6 @@ export function initApp(opts: AppOptions): () => void {
     cancelAnimationFrame(raf);
     window.removeEventListener('keydown', onKey);
     canvas.removeEventListener('touchstart', onTouch);
+    sink.stop();
   };
 }
