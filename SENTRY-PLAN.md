@@ -29,7 +29,7 @@ Keep src/core pure TypeScript (maze, pulses, scoring, timing) with no DOM/audio 
 ## Steps
 - [x] 1. npm create vite@latest beatmaze -- --template vanilla-ts && cd beatmaze && npm install && npm install -D vitest
 - [x] 2. npm test -- --run
-- [ ] 3. Add src/core/maze.ts for seeded maze generation and write tests for deterministic output
+- [x] 3. Add src/core/maze.ts for seeded maze generation and write tests for deterministic output
 - [ ] 4. npm test -- --run src/core/maze.test.ts
 - [ ] 5. Add src/core/pulses.ts for beat-synced reveal rules and tests for reveal windows
 - [ ] 6. npm test -- --run src/core/pulses.test.ts
