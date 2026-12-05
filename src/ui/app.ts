@@ -66,7 +66,7 @@ export function initApp(opts: AppOptions): () => void {
         <canvas id="bm-canvas" width="640" height="480" aria-label="BeatMaze maze"></canvas>
         <div class="bm-beat"><div id="bm-beatbar"></div></div>
       </div>
-      <p class="bm-hint">Move with Arrow keys / WASD. Each move is graded against the beat — hit on the pulse for Perfect. Reach the glowing exit.</p>
+      <p class="bm-hint">Move with Arrow keys / WASD, touch swipe, or gamepad (D-pad / left stick). Each move is graded against the beat — hit on the pulse for Perfect. Reach the glowing exit.</p>
       <p id="bm-status" class="bm-status" role="status"></p>
     </div>`;
 
@@ -278,8 +278,43 @@ export function initApp(opts: AppOptions): () => void {
   window.addEventListener('keydown', onKey);
   canvas.addEventListener('touchstart', onTouch, { passive: true });
 
+  // Gamepad: poll getGamepads each frame; edge-triggered on D-pad / left stick.
+  const padPrev = new Set<string>();
+  function pollGamepad() {
+    if (typeof navigator === 'undefined' || typeof navigator.getGamepads !== 'function') return;
+    let pads: (Gamepad | null)[];
+    try { pads = navigator.getGamepads(); } catch { return; }
+    const pad = pads.find((p) => p && p.connected);
+    const active = new Set<string>();
+    if (pad) {
+      const axes = pad.axes;
+      const buttons = pad.buttons;
+      const stickX = axes[0] ?? 0, stickY = axes[1] ?? 0;
+      const dead = 0.45;
+      if (stickY < -dead) active.add('up');
+      else if (stickY > dead) active.add('down');
+      if (stickX < -dead) active.add('left');
+      else if (stickX > dead) active.add('right');
+      // D-pad / face buttons: 12-15 dpad, 0/1/2/3 face (up/down/left/right)
+      // Standard mapping: 0=A(down) 1=B(right) 2=X(left) 3=Y(up); 12-15 = dpad
+      if (buttons[12]?.pressed || buttons[3]?.pressed) active.add('up');
+      if (buttons[13]?.pressed || buttons[0]?.pressed) active.add('down');
+      if (buttons[14]?.pressed || buttons[2]?.pressed) active.add('left');
+      if (buttons[15]?.pressed || buttons[1]?.pressed) active.add('right');
+    }
+    for (const dir of active) {
+      if (padPrev.has(dir)) continue;
+      if (dir === 'up') tryMove(0, -1);
+      else if (dir === 'down') tryMove(0, 1);
+      else if (dir === 'left') tryMove(-1, 0);
+      else if (dir === 'right') tryMove(1, 0);
+    }
+    padPrev.clear();
+    for (const d of active) padPrev.add(d);
+  }
+
   let raf = 0;
-  const loop = () => { render(); raf = requestAnimationFrame(loop); };
+  const loop = () => { pollGamepad(); render(); raf = requestAnimationFrame(loop); };
 
   newGame();
   raf = requestAnimationFrame(loop);

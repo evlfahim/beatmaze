@@ -25,6 +25,7 @@ Requires Node.js (LTS) and npm. No paid services, no accounts.
 
 - **Arrow keys / WASD** — move (each move is a beat hit)
 - **Touch swipe** on the canvas — move
+- **Gamepad** — D-pad or left stick moves (edge-triggered, polled each frame via `navigator.getGamepads()`); standard mapping: Y/up, A/down, X/left, B/right
 - **R** — restart the current run
 - **Restart** button — restart
 - **Sound: on/off** button — toggle the WebAudio beat track
