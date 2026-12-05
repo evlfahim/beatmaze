@@ -26,3 +26,26 @@ describe('BeatMazePlugin adapter', () => {
     expect(store.size).toBe(1);
   });
 });
+
+describe('BeatMazePlugin move() grading', () => {
+  it('grades timing and updates score when timeMs is provided', () => {
+    const p = new BeatMazePlugin({ seed: 'demo', difficulty: 'easy', bpm: 100 });
+    p.setStartMs(1000);
+    // try each direction until one moves
+    let moved = false;
+    for (const d of ['N','E','S','W'] as const) {
+      if (p.move(d, 1000)) { moved = true; break; }
+    }
+    expect(moved).toBe(true);
+    expect(p.scoreState.score).toBeGreaterThan(0);
+    expect(p.scoreState.perfects + p.scoreState.goods).toBeGreaterThan(0);
+  });
+
+  it('does not grade when timeMs is omitted', () => {
+    const p = new BeatMazePlugin({ seed: 'demo', difficulty: 'easy' });
+    for (const d of ['N','E','S','W'] as const) {
+      if (p.move(d)) break;
+    }
+    expect(p.scoreState.score).toBe(0);
+  });
+});

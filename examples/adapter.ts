@@ -58,15 +58,32 @@ export class BeatMazePlugin {
     return beatIntervalMs(this.bpm);
   }
 
+  // Set the beat clock origin (host should call this with its clock at run start)
+  setStartMs(startMs: number): void {
+    this.scheduler.setStartMs(startMs);
+  }
+
   // Revealed cells at timeMs (empty when outside a reveal window)
   reveal(timeMs: number, windowMs: number, radius: number) {
     return revealedCells(this.maze, this.player, timeMs, this.bpm, windowMs, radius, this.scheduler.startMs);
   }
 
-  // Move player if the direction is open; returns true on a successful move
-  move(dir: 'N' | 'E' | 'S' | 'W'): boolean {
+  // Nearest-beat timing delta for timeMs (same convention as the UI)
+  private nearestBeatDelta(timeMs: number): number {
+    const interval = this.intervalMs;
+    const rel = timeMs - this.scheduler.startMs;
+    const idx = Math.round(rel / interval);
+    return timeMs - (this.scheduler.startMs + idx * interval);
+  }
+
+  // Move player if the direction is open; returns true on a successful move.
+  // When timeMs is provided, the move is graded against the beat and the score is updated.
+  move(dir: 'N' | 'E' | 'S' | 'W', timeMs?: number): boolean {
     const nb = neighbors(this.maze, this.player.x, this.player.y).find((n) => n.dir === dir);
     if (!nb) return false;
+    if (timeMs !== undefined) {
+      this.hit(this.nearestBeatDelta(timeMs));
+    }
     this.player = { x: nb.x, y: nb.y };
     this.moves++;
     return true;

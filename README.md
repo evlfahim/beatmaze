@@ -74,8 +74,9 @@ Minimal adapter (see `examples/adapter.ts`):
 import { BeatMazePlugin } from './examples/adapter.js';
 
 const plugin = new BeatMazePlugin({ seed: 'my-seed', difficulty: 'medium', bpm: 100, storage: localStorage });
-plugin.move('N');              // graded against the beat
-plugin.reveal(nowMs, 300, 2); // cells revealed at time
+plugin.setStartMs(performance.now()); // set the beat clock origin once at run start
+plugin.move('N', performance.now());  // moves AND grades timing against the beat
+plugin.reveal(performance.now(), 300, 2); // cells revealed at time
 plugin.solution();            // solution path
 plugin.saveBest();            // persist best score
 ```
