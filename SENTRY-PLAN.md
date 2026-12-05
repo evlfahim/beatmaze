@@ -1,0 +1,46 @@
+# BeatMaze
+
+> BeatMaze turns maze-solving into a rhythm-and-timing puzzle: pulses reveal the path, and hitting the beat opens the way forward.
+
+Task: BeatMaze: browser maze where pulses reveal hidden paths; better than generic mazes by making rhythm the mechanic #game #web _(idea from Jarvis)_
+
+## Why it is better than what exists
+- Static mazes with no timing pressure
+- Rhythm games with no spatial problem
+- Generic puzzle generators with no musical feedback
+- Plugins that hard-code UI and logic together
+
+## Features
+- Procedural seeded maze generation with difficulty levels
+- Beat-synced pulses that reveal hidden corridors
+- Timing accuracy scoring (Perfect/Good/Miss) with combo multiplier
+- Deterministic seeds for replayable runs and leaderboards
+- Keyboard, touch, and gamepad-friendly controls
+- Local best-score persistence without accounts
+- Optional WebAudio beat track with mute and latency-safe scheduling
+- Core logic separated from UI for plugin wrapping
+
+## Stack
+Plain web app with TypeScript, Vite, Vitest, and WebAudio; runs locally with npm and no paid services
+
+## Becoming a plugin
+Keep src/core pure TypeScript (maze, pulses, scoring, timing) with no DOM/audio dependencies; expose it as an ESM/CJS package and wrap it with a thin UI adapter, so the same core can be embedded in a browser page, Electron shell, or Sentry workshop plugin
+
+## Steps
+- [ ] 1. npm create vite@latest beatmaze -- --template vanilla-ts && cd beatmaze && npm install && npm install -D vitest
+- [ ] 2. npm test -- --run
+- [ ] 3. Add src/core/maze.ts for seeded maze generation and write tests for deterministic output
+- [ ] 4. npm test -- --run src/core/maze.test.ts
+- [ ] 5. Add src/core/pulses.ts for beat-synced reveal rules and tests for reveal windows
+- [ ] 6. npm test -- --run src/core/pulses.test.ts
+- [ ] 7. Add src/core/scoring.ts for timing accuracy, combo, and level progression with tests
+- [ ] 8. npm test -- --run src/core/scoring.test.ts
+- [ ] 9. Add src/ui/app.ts and index.html to render the maze, pulses, score, and controls
+- [ ] 10. npm run build
+- [ ] 11. Add WebAudio beat scheduler with mute toggle and a no-audio fallback
+- [ ] 12. npm run build && npm test -- --run
+- [ ] 13. Add localStorage best-score persistence and seed/difficulty controls
+- [ ] 14. npm test -- --run && npm run build
+- [ ] 15. Add a plugin entry point exporting the core API and a minimal adapter example
+- [ ] 16. npm run build && npm test -- --run
+- [ ] 17. Write README.md with run instructions, controls, scoring rules, and plugin wrapping guide
