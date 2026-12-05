@@ -3,6 +3,7 @@ import { generateMaze, neighbors, type Difficulty, type Maze } from '../core/maz
 import { beatIntervalMs, beatPhase, revealedCells } from '../core/pulses';
 import { initialScoreState, applyHit, type ScoreState } from '../core/scoring';
 import { BeatScheduler } from '../core/audio';
+import { loadBest, saveBest, type StorageLike } from '../core/storage';
 import { NullBeatSink, WebAudioBeatSink, type BeatSink } from './audio';
 
 const BPM = 100;
@@ -13,6 +14,7 @@ export interface AppOptions {
   root: HTMLElement;
   bpm?: number;
   now?: () => number;
+  storage?: StorageLike | null;
 }
 
 interface GameState {
@@ -28,6 +30,9 @@ interface GameState {
 
 export function initApp(opts: AppOptions): () => void {
   const { root } = opts;
+  const storage = opts.storage === undefined
+    ? (typeof localStorage !== 'undefined' ? localStorage : null)
+    : opts.storage;
   const bpm = opts.bpm ?? BPM;
   const now = opts.now ?? (() => performance.now());
   const interval = beatIntervalMs(bpm);
@@ -38,6 +43,7 @@ export function initApp(opts: AppOptions): () => void {
         <h1>BeatMaze</h1>
         <div class="bm-controls">
           <label>Seed <input id="bm-seed" type="text" value="beatmaze" maxlength="32" /></label>
+          <span id="bm-best" class="bm-best" title="Best score for this seed/difficulty">Best: —</span>
           <label>Difficulty
             <select id="bm-diff">
               <option value="easy">Easy</option>
@@ -77,6 +83,7 @@ export function initApp(opts: AppOptions): () => void {
   const gradeEl = root.querySelector<HTMLSpanElement>('#bm-grade')!;
   const beatBar = root.querySelector<HTMLDivElement>('#bm-beatbar')!;
   const statusEl = root.querySelector<HTMLParagraphElement>('#bm-status')!;
+  const bestEl = root.querySelector<HTMLSpanElement>('#bm-best')!;
 
   const scheduler = new BeatScheduler({ bpm });
   const sink: BeatSink = (() => {
@@ -90,9 +97,38 @@ export function initApp(opts: AppOptions): () => void {
 
   let game: GameState;
 
+  function currentSeed() { return seedInput.value.trim() || 'beatmaze'; }
+  function currentDifficulty() { return diffSelect.value as Difficulty; }
+
+  function persistPrefs() {
+    if (!storage) return;
+    try {
+      storage.setItem('beatmaze:prefs', JSON.stringify({ seed: currentSeed(), difficulty: currentDifficulty() }));
+    } catch { /* non-fatal */ }
+  }
+
+  function loadPrefs() {
+    if (!storage) return;
+    try {
+      const raw = storage.getItem('beatmaze:prefs');
+      if (!raw) return;
+      const p = JSON.parse(raw) as { seed?: string; difficulty?: string };
+      if (typeof p.seed === 'string' && p.seed) seedInput.value = p.seed;
+      if (p.difficulty === 'easy' || p.difficulty === 'medium' || p.difficulty === 'hard') diffSelect.value = p.difficulty;
+    } catch { /* non-fatal */ }
+  }
+
+  function refreshBest() {
+    if (!storage) { bestEl.textContent = 'Best: —'; return; }
+    const best = loadBest(storage, currentSeed(), currentDifficulty());
+    bestEl.textContent = best ? `Best: ${best.score} (${best.moves} moves)` : 'Best: —';
+  }
+
   function newGame() {
-    const difficulty = diffSelect.value as Difficulty;
-    const maze = generateMaze(seedInput.value || 'beatmaze', difficulty);
+    const difficulty = currentDifficulty();
+    const seed = currentSeed();
+    persistPrefs();
+    const maze = generateMaze(seed, difficulty);
     game = {
       maze,
       player: { ...maze.start },
@@ -104,6 +140,7 @@ export function initApp(opts: AppOptions): () => void {
       lastDelta: 0,
     };
     statusEl.textContent = '';
+    refreshBest();
     scheduler.setStartMs(now());
     sink.start();
     render();
@@ -131,7 +168,11 @@ export function initApp(opts: AppOptions): () => void {
     game.lastDelta = result.deltaMs;
     if (nx === maze.end.x && ny === maze.end.y) {
       game.won = true;
-      statusEl.textContent = `Solved in ${game.moves} moves — score ${game.score.score}`;
+      const { best, improved } = storage
+        ? saveBest(storage, currentSeed(), currentDifficulty(), { score: game.score.score, combo: game.score.maxCombo, moves: game.moves })
+        : { best: null, improved: false };
+      statusEl.textContent = `Solved in ${game.moves} moves — score ${game.score.score}${improved ? ' — new best!' : ''}${best ? ` (best ${best.score})` : ''}`;
+      refreshBest();
     }
     render();
   }
@@ -224,6 +265,7 @@ export function initApp(opts: AppOptions): () => void {
     else tryMove(0, dy > 0 ? 1 : -1);
   }
 
+  loadPrefs();
   restartBtn.addEventListener('click', newGame);
   muteBtn.addEventListener('click', () => {
     const m = !sink.muted;

@@ -41,3 +41,9 @@ body {
 .bm-hint { color: var(--muted); font-size: 0.8rem; margin: 12px 4px 4px; }
 .bm-status { color: var(--good); font-weight: 600; min-height: 1.2em; margin: 4px; }
 @media (max-width: 560px) { .bm-hud { grid-template-columns: repeat(3, 1fr); } }
+
+.bm-best {
+  font-size: 0.85rem;
+  color: #ffd166;
+  align-self: center;
+}
