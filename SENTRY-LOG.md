@@ -5,3 +5,4 @@
 - 2026-12-05 11:22 Step 4 done: Ran `npm test -- --run src/core/maze.test.ts` in /work/beatmaze; all 6 maze tests pass (determinism, solvability, dimensions, PRNG stability). No changes needed.
 - 2026-12-05 11:23 Step 5 done: Added src/core/pulses.ts (beat interval, pulse scheduling, reveal windows, visible/revealed cells, beat phase) and src/core/pulses.test.ts (11 tests, all passing).
 - 2026-12-05 11:26 Step 6 done: Ran `npm test -- --run src/core/pulses.test.ts`; all 11 pulse tests pass. No changes needed.
+- 2026-12-05 11:23 Step 6 done: Ran pulses test suite; 11/11 pass. No code changes needed.
